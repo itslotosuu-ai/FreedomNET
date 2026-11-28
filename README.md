@@ -36,3 +36,18 @@ FreedomNET does not disable Windows security features, hide processes, bypass UA
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Performance requirements
+
+Low resource usage is a core product requirement. FreedomNET should remain lightweight and must not compete with games or other foreground applications.
+
+- No continuous network polling or background diagnostics while idle.
+- Network tests run only after an explicit user action and stop when the test completes.
+- No unnecessary timers, resident worker loops, or repeated disk writes.
+- Keep the tray process idle when no user action is required.
+- Avoid continuously animated, blurred, or GPU-intensive decorative effects.
+- Prefer event-driven state updates and dispose network/system resources promptly.
+- Measure CPU and memory in Release builds on supported Windows versions before claiming performance targets.
+
+Performance is a design goal, not a guarantee; actual resource use must be measured on real hardware.
