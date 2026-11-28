@@ -58,7 +58,6 @@ public partial class MainWindow : Window
     {
         _allowExit = true;
         _trayIcon.Visible = false;
-        _trayIcon.Dispose();
         Close();
     }
 
