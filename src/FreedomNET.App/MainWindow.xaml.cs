@@ -13,6 +13,13 @@ public partial class MainWindow : Window
         Log("FreedomNET started. Network-changing controls are not enabled in this MVP.");
     }
 
+    private void SettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var settings = new DomainSettingsWindow { Owner = this };
+        settings.ShowDialog();
+        Log($"Custom domain settings file: {DomainListStore.FilePath}");
+    }
+
     private async void TestButton_Click(object sender, RoutedEventArgs e)
     {
         var host = HostTextBox.Text.Trim();
