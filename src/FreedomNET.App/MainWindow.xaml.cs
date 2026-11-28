@@ -15,7 +15,7 @@ public partial class MainWindow : Window
         Log("FreedomNET started. Network-changing controls are not enabled in this MVP.");
     }
 
-    private const string RunKeyPath = @"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "FreedomNET";
 
     private static bool IsAutoStartEnabled()
