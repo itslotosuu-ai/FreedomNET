@@ -5,25 +5,88 @@
         MinHeight="640" MinWidth="900"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BackgroundBrush}"
-        Foreground="#F3F6FA">
-    <Grid Margin="26">
+        Foreground="#F3F3F5">
+    <Window.Resources>
+        <Storyboard x:Key="FogMotion">
+            <DoubleAnimation Storyboard.TargetName="FogOneTransform" Storyboard.TargetProperty="X"
+                             From="-560" To="1180" Duration="0:0:27" RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="FogOne" Storyboard.TargetProperty="Opacity"
+                             From="0" To="0.34" Duration="0:0:13" AutoReverse="True" RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="FogTwoTransform" Storyboard.TargetProperty="X"
+                             From="-720" To="1200" Duration="0:0:35" BeginTime="0:0:4" RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="FogTwo" Storyboard.TargetProperty="Opacity"
+                             From="0" To="0.25" Duration="0:0:17" AutoReverse="True" BeginTime="0:0:4" RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="FogThreeTransform" Storyboard.TargetProperty="X"
+                             From="-640" To="1250" Duration="0:0:31" BeginTime="0:0:9" RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="FogThree" Storyboard.TargetProperty="Opacity"
+                             From="0" To="0.22" Duration="0:0:15" AutoReverse="True" BeginTime="0:0:9" RepeatBehavior="Forever"/>
+        </Storyboard>
+    </Window.Resources>
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+            <BeginStoryboard Storyboard="{StaticResource FogMotion}"/>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Grid Margin="26" ClipToBounds="True">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,22">
+        <!-- Soft moving mist, kept subtle behind the interface -->
+        <Canvas Grid.RowSpan="3" VerticalAlignment="Bottom" Height="150"
+                IsHitTestVisible="False" ClipToBounds="True" Panel.ZIndex="0">
+            <Ellipse x:Name="FogOne" Width="560" Height="105" Canvas.Left="0" Canvas.Bottom="-28"
+                     Opacity="0" RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform><TranslateTransform x:Name="FogOneTransform"/></Ellipse.RenderTransform>
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#55FFFFFF" Offset="0"/>
+                        <GradientStop Color="#24FFFFFF" Offset="0.48"/>
+                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.Effect><BlurEffect Radius="34"/></Ellipse.Effect>
+            </Ellipse>
+            <Ellipse x:Name="FogTwo" Width="650" Height="92" Canvas.Left="0" Canvas.Bottom="4"
+                     Opacity="0" RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform><TranslateTransform x:Name="FogTwoTransform"/></Ellipse.RenderTransform>
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#48FFFFFF" Offset="0"/>
+                        <GradientStop Color="#1CFFFFFF" Offset="0.52"/>
+                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.Effect><BlurEffect Radius="42"/></Ellipse.Effect>
+            </Ellipse>
+            <Ellipse x:Name="FogThree" Width="480" Height="118" Canvas.Left="0" Canvas.Bottom="-42"
+                     Opacity="0" RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform><TranslateTransform x:Name="FogThreeTransform"/></Ellipse.RenderTransform>
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#40FFFFFF" Offset="0"/>
+                        <GradientStop Color="#18FFFFFF" Offset="0.5"/>
+                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.Effect><BlurEffect Radius="38"/></Ellipse.Effect>
+            </Ellipse>
+        </Canvas>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,22" Panel.ZIndex="1">
             <StackPanel>
-                <TextBlock Text="FreedomNET" FontSize="30" FontWeight="Bold"/>
-                <TextBlock Text="SMART NETWORK CONTROL" Foreground="#8995A8" FontSize="11" Margin="1,4,0,0"/>
+                <TextBlock Text="FreedomNET" FontSize="30" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                <TextBlock Text="SMART NETWORK CONTROL" Foreground="#A0A1A8" FontSize="11" Margin="1,4,0,0"/>
             </StackPanel>
-            <Border DockPanel.Dock="Right" Background="#183B32" CornerRadius="14" Padding="12,7" VerticalAlignment="Center">
-                <TextBlock Text="WINDOWS EDITION  •  MVP" Foreground="#72D9B0" FontSize="11" FontWeight="SemiBold"/>
+            <Border DockPanel.Dock="Right" Background="#383A40" CornerRadius="12" Padding="12,7" VerticalAlignment="Center">
+                <TextBlock Text="WINDOWS EDITION  •  MVP" Foreground="#E4E4E7" FontSize="11" FontWeight="SemiBold"/>
             </Border>
         </DockPanel>
 
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" Panel.ZIndex="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.15*"/>
                 <ColumnDefinition Width="18"/>
@@ -31,75 +94,75 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0">
-                <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="20" Margin="0,0,0,16">
+                <Border Background="#302F35" CornerRadius="13" Padding="20" Margin="0,0,0,16" BorderBrush="#3B3C42" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="CONNECTION PROFILES" Foreground="#8995A8" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,18"/>
+                        <TextBlock Text="CONNECTION PROFILES" Foreground="#A0A1A8" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,18"/>
                         <DockPanel Margin="0,0,0,18">
                             <StackPanel>
                                 <TextBlock Text="Freedom" FontSize="18" FontWeight="SemiBold"/>
-                                <TextBlock Text="Diagnostics profile — planned" Foreground="#8995A8" FontSize="12" Margin="0,4,0,0"/>
+                                <TextBlock Text="Diagnostics profile — planned" Foreground="#B0B0B6" FontSize="12" Margin="0,4,0,0"/>
                             </StackPanel>
                             <ToggleButton x:Name="FreedomToggle" DockPanel.Dock="Right" Width="48" Height="26" VerticalAlignment="Center" IsEnabled="False" ToolTip="Not implemented in this MVP"/>
                         </DockPanel>
-                        <Separator Background="#303949"/>
+                        <Separator Background="#45464D"/>
                         <DockPanel Margin="0,18,0,0">
                             <StackPanel>
                                 <TextBlock Text="Cloudflare WARP" FontSize="18" FontWeight="SemiBold"/>
-                                <TextBlock Text="Official client integration — planned" Foreground="#8995A8" FontSize="12" Margin="0,4,0,0"/>
+                                <TextBlock Text="Official client integration — planned" Foreground="#B0B0B6" FontSize="12" Margin="0,4,0,0"/>
                             </StackPanel>
                             <ToggleButton x:Name="WarpToggle" DockPanel.Dock="Right" Width="48" Height="26" VerticalAlignment="Center" IsEnabled="False" ToolTip="Official client integration is planned"/>
                         </DockPanel>
                     </StackPanel>
                 </Border>
 
-                <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="20">
-                    <TextBlock Text="SMART GAMING MODE" FontSize="11" Foreground="#8995A8" FontWeight="SemiBold"/>
+                <Border Background="#302F35" CornerRadius="13" Padding="20" BorderBrush="#3B3C42" BorderThickness="1">
+                    <TextBlock Text="SMART GAMING MODE" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold"/>
                     <TextBlock Text="Network quality monitor" FontSize="20" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                    <TextBlock Text="Measure latency to a host you choose. This is a network estimate, not guaranteed in-game ping." Foreground="#AAB4C3" TextWrapping="Wrap" FontSize="13"/>
-                    <TextBlock Text="Test host" Foreground="#AAB4C3" FontSize="12" Margin="0,18,0,6"/>
+                    <TextBlock Text="Measure latency to a host you choose. This is a network estimate, not guaranteed in-game ping." Foreground="#C0C0C5" TextWrapping="Wrap" FontSize="13"/>
+                    <TextBlock Text="Test host" Foreground="#B0B0B6" FontSize="12" Margin="0,18,0,6"/>
                     <DockPanel>
-                        <Button x:Name="TestButton" Content="Start test" DockPanel.Dock="Right" Padding="16,8" Margin="10,0,0,0" Click="TestButton_Click" Background="{StaticResource AccentBrush}" Foreground="#07111B" BorderThickness="0" FontWeight="SemiBold"/>
-                        <TextBox x:Name="HostTextBox" Text="1.1.1.1" Padding="10,8" Background="#101722" Foreground="#F3F6FA" BorderBrush="#354155" CaretBrush="White"/>
+                        <Button x:Name="TestButton" Content="Start test" DockPanel.Dock="Right" Margin="10,0,0,0" Click="TestButton_Click"/>
+                        <TextBox x:Name="HostTextBox" Text="1.1.1.1" Padding="10,8" Background="#25262B" Foreground="#FFFFFF" BorderBrush="#505159" CaretBrush="White"/>
                     </DockPanel>
                 </Border>
             </StackPanel>
 
             <StackPanel Grid.Column="2">
-                <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="20" Margin="0,0,0,16">
-                    <TextBlock Text="LIVE NETWORK METRICS" FontSize="11" Foreground="#8995A8" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                <Border Background="#302F35" CornerRadius="13" Padding="20" Margin="0,0,0,16" BorderBrush="#3B3C42" BorderThickness="1">
+                    <TextBlock Text="LIVE NETWORK METRICS" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold" Margin="0,0,0,16"/>
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
                         <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,16">
-                            <TextBlock Text="LATENCY" Foreground="#8995A8" FontSize="10"/>
-                            <TextBlock x:Name="LatencyValue" Text="— ms" FontSize="30" FontWeight="Bold" Margin="0,5,0,0"/>
+                            <TextBlock Text="LATENCY" Foreground="#A0A1A8" FontSize="10"/>
+                            <TextBlock x:Name="LatencyValue" Text="— ms" FontSize="30" FontWeight="SemiBold" Margin="0,5,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,16">
-                            <TextBlock Text="JITTER" Foreground="#8995A8" FontSize="10"/>
-                            <TextBlock x:Name="JitterValue" Text="— ms" FontSize="30" FontWeight="Bold" Margin="0,5,0,0"/>
+                            <TextBlock Text="JITTER" Foreground="#A0A1A8" FontSize="10"/>
+                            <TextBlock x:Name="JitterValue" Text="— ms" FontSize="30" FontWeight="SemiBold" Margin="0,5,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="0">
-                            <TextBlock Text="PACKET LOSS" Foreground="#8995A8" FontSize="10"/>
+                            <TextBlock Text="PACKET LOSS" Foreground="#A0A1A8" FontSize="10"/>
                             <TextBlock x:Name="LossValue" Text="— %" FontSize="24" FontWeight="SemiBold" Margin="0,5,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="1">
-                            <TextBlock Text="SAMPLES" Foreground="#8995A8" FontSize="10"/>
+                            <TextBlock Text="SAMPLES" Foreground="#A0A1A8" FontSize="10"/>
                             <TextBlock x:Name="SamplesValue" Text="0" FontSize="24" FontWeight="SemiBold" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock x:Name="StatusText" Text="Ready — enter a host and start a test." Foreground="#AAB4C3" FontSize="12" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                    <TextBlock x:Name="StatusText" Text="Ready — enter a host and start a test." Foreground="#C0C0C5" FontSize="12" TextWrapping="Wrap" Margin="0,14,0,0"/>
                 </Border>
 
-                <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="20">
-                    <TextBlock Text="SESSION LOG" FontSize="11" Foreground="#8995A8" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                    <TextBox x:Name="LogTextBox" Height="210" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#101722" Foreground="#B7C5D8" BorderThickness="0" Padding="10" FontFamily="Consolas" FontSize="11"/>
+                <Border Background="#302F35" CornerRadius="13" Padding="20" BorderBrush="#3B3C42" BorderThickness="1">
+                    <TextBlock Text="SESSION LOG" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <TextBox x:Name="LogTextBox" Height="210" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#25262B" Foreground="#D0D0D4" BorderThickness="0" Padding="10" FontFamily="Consolas" FontSize="11"/>
                 </Border>
             </StackPanel>
         </Grid>
 
-        <DockPanel Grid.Row="2" Margin="0,18,0,0">
-            <TextBlock Text="FreedomNET • Network diagnostics first" Foreground="#687589" FontSize="11"/>
-            <TextBlock DockPanel.Dock="Right" Text=".NET 8 / WPF" Foreground="#687589" FontSize="11"/>
+        <DockPanel Grid.Row="2" Margin="0,18,0,0" Panel.ZIndex="1">
+            <TextBlock Text="FreedomNET • Network diagnostics first" Foreground="#85868D" FontSize="11"/>
+            <TextBlock DockPanel.Dock="Right" Text=".NET 8 / WPF" Foreground="#85868D" FontSize="11"/>
         </DockPanel>
     </Grid>
 </Window>
