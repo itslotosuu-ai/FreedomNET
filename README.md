@@ -27,7 +27,7 @@ dotnet run --project .\src\FreedomNET.App\FreedomNET.App.csproj
 
 ## Current MVP scope
 
-The initial app provides a desktop shell and a basic latency monitor for a host entered by the user. Ping results to a test host are estimates and are not guaranteed to match in-game latency. A game server may block ICMP echo requests, so a failed ping does not necessarily mean the game server is unavailable.
+The current app provides a desktop shell, a basic latency monitor for a host entered by the user, editable local domain lists, optional per-user Windows startup, and a system-tray menu. Closing or minimizing the main window keeps the app running in the tray; choose Exit from the tray menu to terminate it. Ping results to a test host are estimates and are not guaranteed to match in-game latency. A game server may block ICMP echo requests, so a failed ping does not necessarily mean the game server is unavailable.
 
 ## Safety and transparency
 
