@@ -37,7 +37,7 @@ public partial class MainWindow : Window
                 if (string.IsNullOrWhiteSpace(executable))
                     throw new InvalidOperationException("Could not determine the application executable path.");
 
-                key.SetValue(RunValueName, $"\\\"{executable}\\\"");
+                key.SetValue(RunValueName, $"\"{executable}\"");
                 Log("Automatic startup enabled for the current Windows user.");
             }
             else
