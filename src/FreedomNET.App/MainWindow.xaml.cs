@@ -281,6 +281,79 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private async void DiscordCheckButton_Click(object sender, RoutedEventArgs e)
+    {
+        DiscordCheckButton.IsEnabled = false;
+        ConnectionCheckButton.IsEnabled = false;
+        TestButton.IsEnabled = false;
+        HostTextBox.IsEnabled = false;
+
+        var hosts = new[]
+        {
+            "discord.com",
+            "gateway.discord.gg",
+            "cdn.discordapp.com",
+            "media.discordapp.net",
+            "status.discord.com"
+        };
+        var passed = 0;
+        Log("Starting Discord connectivity diagnostics (DNS + TCP/443).");
+
+        try
+        {
+            foreach (var host in hosts)
+            {
+                try
+                {
+                    var addresses = await Dns.GetHostAddressesAsync(host).WaitAsync(TimeSpan.FromSeconds(5));
+                    if (addresses.Length == 0)
+                        throw new InvalidOperationException("DNS returned no addresses.");
+
+                    var connected = false;
+                    foreach (var address in addresses)
+                    {
+                        try
+                        {
+                            using var client = new TcpClient(address.AddressFamily);
+                            await client.ConnectAsync(address, 443).WaitAsync(TimeSpan.FromSeconds(3));
+                            connected = true;
+                            break;
+                        }
+                        catch (Exception ex) when (ex is SocketException || ex is TimeoutException)
+                        {
+                            // Try another resolved address.
+                        }
+                    }
+
+                    if (connected)
+                    {
+                        passed++;
+                        Log($"[OK] {host}: DNS resolved; TCP/443 reachable.");
+                    }
+                    else
+                    {
+                        Log($"[FAIL] {host}: DNS resolved, but TCP/443 was unreachable.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log($"[FAIL] {host}: {ex.Message}");
+                }
+            }
+
+            StatusText.Text = $"Discord network check: {passed}/{hosts.Length} endpoints reachable on TCP/443. This is a connectivity test, not a bypass.";
+            Log($"Discord diagnostics finished: {passed}/{hosts.Length} endpoints reachable.");
+        }
+        finally
+        {
+            DiscordCheckButton.IsEnabled = true;
+            ConnectionCheckButton.IsEnabled = true;
+            TestButton.IsEnabled = true;
+            HostTextBox.IsEnabled = true;
+        }
+    }
+
     private void Log(string message)
     {
         LogTextBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
