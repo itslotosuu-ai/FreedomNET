@@ -92,8 +92,8 @@ public sealed class DomainSettingsWindow : Window
             if (_domains.SelectedItem is string selected)
                 _domains.Items.Remove(selected);
         };
-        DockPanel.SetDock(remove, Dock.Left);
-        // File actions occupy the left side; remove is kept next to them.
+        remove.Margin = new Thickness(8, 0, 0, 0);
+        fileActions.Children.Add(remove);
 
         var save = MakeButton("Save changes");
         save.Margin = new Thickness(10, 0, 0, 0);
