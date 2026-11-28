@@ -1,5 +1,6 @@
 using System.Net.NetworkInformation;
 using System.Windows;
+using System.Windows.Forms;
 using Microsoft.Win32;
 
 namespace FreedomNET;
@@ -7,16 +8,78 @@ namespace FreedomNET;
 public partial class MainWindow : Window
 {
     private const int SampleCount = 10;
+    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string RunValueName = "FreedomNET";
+
+    private readonly NotifyIcon _trayIcon;
+    private bool _allowExit;
 
     public MainWindow()
     {
         InitializeComponent();
         AutoStartToggle.IsChecked = IsAutoStartEnabled();
-        Log("FreedomNET started. Network-changing controls are not enabled in this MVP.");
+        _trayIcon = CreateTrayIcon();
+        Closed += (_, _) => _trayIcon.Dispose();
+        Log("FreedomNET started. Closing the window keeps the app in the system tray.");
     }
 
-    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValueName = "FreedomNET";
+    private NotifyIcon CreateTrayIcon()
+    {
+        var menu = new ContextMenuStrip();
+        var openItem = new ToolStripMenuItem("Open FreedomNET");
+        openItem.Click += (_, _) => Dispatcher.BeginInvoke(new Action(ShowMainWindow));
+        menu.Items.Add(openItem);
+        menu.Items.Add(new ToolStripSeparator());
+
+        var exitItem = new ToolStripMenuItem("Exit");
+        exitItem.Click += (_, _) => Dispatcher.BeginInvoke(new Action(ExitApplication));
+        menu.Items.Add(exitItem);
+
+        var icon = new NotifyIcon
+        {
+            Text = "FreedomNET",
+            Icon = System.Drawing.SystemIcons.Application,
+            ContextMenuStrip = menu,
+            Visible = true
+        };
+        icon.DoubleClick += (_, _) => Dispatcher.BeginInvoke(new Action(ShowMainWindow));
+        return icon;
+    }
+
+    private void ShowMainWindow()
+    {
+        Show();
+        ShowInTaskbar = true;
+        WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private void ExitApplication()
+    {
+        _allowExit = true;
+        _trayIcon.Visible = false;
+        _trayIcon.Dispose();
+        Close();
+    }
+
+    private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (_allowExit)
+            return;
+
+        e.Cancel = true;
+        Hide();
+        ShowInTaskbar = false;
+    }
+
+    private void Window_StateChanged(object? sender, EventArgs e)
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            Hide();
+            ShowInTaskbar = false;
+        }
+    }
 
     private static bool IsAutoStartEnabled()
     {
@@ -53,7 +116,7 @@ public partial class MainWindow : Window
             AutoStartToggle.IsChecked = !AutoStartToggle.IsChecked;
             AutoStartToggle.Checked += AutoStartToggle_Changed;
             AutoStartToggle.Unchecked += AutoStartToggle_Changed;
-            MessageBox.Show(this, $"Could not update startup setting: {ex.Message}",
+            System.Windows.MessageBox.Show(this, $"Could not update startup setting: {ex.Message}",
                 "FreedomNET", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
