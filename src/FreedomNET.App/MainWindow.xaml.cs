@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Net.NetworkInformation;
+using System.Net;
+using System.Net.Sockets;
 using System.Windows;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -207,6 +209,73 @@ public partial class MainWindow : Window
         }
         finally
         {
+            TestButton.IsEnabled = true;
+            HostTextBox.IsEnabled = true;
+        }
+    }
+
+
+    private async void ConnectionCheckButton_Click(object sender, RoutedEventArgs e)
+    {
+        var host = HostTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(host))
+        {
+            StatusText.Text = "Enter a hostname or IP address.";
+            return;
+        }
+
+        ConnectionCheckButton.IsEnabled = false;
+        TestButton.IsEnabled = false;
+        HostTextBox.IsEnabled = false;
+        StatusText.Text = $"Resolving {host} and testing TCP port 443…";
+        Log($"Starting DNS and TCP/443 check for {host}.");
+
+        try
+        {
+            var addresses = await Dns.GetHostAddressesAsync(host).WaitAsync(TimeSpan.FromSeconds(6));
+            if (addresses.Length == 0)
+                throw new InvalidOperationException("DNS returned no addresses.");
+
+            var addressText = string.Join(", ", addresses.Select(a => a.ToString()));
+            Log($"DNS resolved {host}: {addressText}");
+
+            string tcpResult = "TCP/443 unavailable";
+            foreach (var address in addresses)
+            {
+                try
+                {
+                    using var client = new TcpClient(address.AddressFamily);
+                    await client.ConnectAsync(address, 443).WaitAsync(TimeSpan.FromSeconds(3));
+                    tcpResult = $"TCP/443 reachable via {address}";
+                    break;
+                }
+                catch (Exception ex) when (ex is SocketException || ex is TimeoutException)
+                {
+                    // Try the next address family/address before reporting failure.
+                }
+            }
+
+            StatusText.Text = $"DNS OK ({addresses.Length} address(es)); {tcpResult}.";
+            Log(tcpResult + ".");
+        }
+        catch (TimeoutException)
+        {
+            StatusText.Text = "DNS lookup timed out after 6 seconds.";
+            Log("DNS lookup timed out.");
+        }
+        catch (SocketException ex)
+        {
+            StatusText.Text = $"DNS/network error: {ex.Message}";
+            Log($"DNS/network error: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Connection check failed: {ex.Message}";
+            Log($"Connection check failed: {ex.Message}");
+        }
+        finally
+        {
+            ConnectionCheckButton.IsEnabled = true;
             TestButton.IsEnabled = true;
             HostTextBox.IsEnabled = true;
         }
