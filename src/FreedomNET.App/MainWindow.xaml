@@ -76,6 +76,7 @@
                         <TextBlock Text="Test host" Foreground="#B0B0B6" FontSize="12" Margin="0,18,0,6"/>
                         <DockPanel>
                             <Button x:Name="TestButton" Content="Start test" DockPanel.Dock="Right" Margin="10,0,0,0" Click="TestButton_Click"/>
+                            <Button x:Name="ConnectionCheckButton" Content="DNS + TCP check" DockPanel.Dock="Right" Margin="0,0,10,0" Click="ConnectionCheckButton_Click" Background="#45464D" Foreground="#FFFFFF"/>
                             <TextBox x:Name="HostTextBox" Text="1.1.1.1" Padding="10,8" Background="#25262B" Foreground="#FFFFFF" BorderBrush="#505159" CaretBrush="White"/>
                         </DockPanel>
                     </StackPanel>
