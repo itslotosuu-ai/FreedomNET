@@ -1,5 +1,6 @@
 using System.Net.NetworkInformation;
 using System.Windows;
+using Microsoft.Win32;
 
 namespace FreedomNET;
 
@@ -10,7 +11,51 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AutoStartToggle.IsChecked = IsAutoStartEnabled();
         Log("FreedomNET started. Network-changing controls are not enabled in this MVP.");
+    }
+
+    private const string RunKeyPath = @"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    private const string RunValueName = "FreedomNET";
+
+    private static bool IsAutoStartEnabled()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: false);
+        return key?.GetValue(RunValueName) is string;
+    }
+
+    private void AutoStartToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true)
+                ?? Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true);
+
+            if (AutoStartToggle.IsChecked == true)
+            {
+                var executable = Environment.ProcessPath;
+                if (string.IsNullOrWhiteSpace(executable))
+                    throw new InvalidOperationException("Could not determine the application executable path.");
+
+                key.SetValue(RunValueName, $"\\\"{executable}\\\"");
+                Log("Automatic startup enabled for the current Windows user.");
+            }
+            else
+            {
+                key.DeleteValue(RunValueName, throwOnMissingValue: false);
+                Log("Automatic startup disabled for the current Windows user.");
+            }
+        }
+        catch (Exception ex)
+        {
+            AutoStartToggle.Checked -= AutoStartToggle_Changed;
+            AutoStartToggle.Unchecked -= AutoStartToggle_Changed;
+            AutoStartToggle.IsChecked = !AutoStartToggle.IsChecked;
+            AutoStartToggle.Checked += AutoStartToggle_Changed;
+            AutoStartToggle.Unchecked += AutoStartToggle_Changed;
+            MessageBox.Show(this, $"Could not update startup setting: {ex.Message}",
+                "FreedomNET", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e)
