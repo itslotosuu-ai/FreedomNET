@@ -39,7 +39,7 @@ public sealed class DomainSettingsWindow : Window
         });
         root.Children.Add(heading);
 
-        var addRow = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
+        var addRow = new DockPanel { Margin = new Thickness(0, 0, 0, 14), LastChildFill = false };
         Grid.SetRow(addRow, 1);
         _newDomain = new TextBox
         {
@@ -65,7 +65,7 @@ public sealed class DomainSettingsWindow : Window
         Grid.SetRow(_domains, 2);
         root.Children.Add(_domains);
 
-        var footer = new DockPanel { Margin = new Thickness(0, 16, 0, 0) };
+        var footer = new DockPanel { Margin = new Thickness(0, 16, 0, 0), LastChildFill = false };
         Grid.SetRow(footer, 3);
         var remove = MakeButton("Remove selected");
         remove.Background = new SolidColorBrush(Color.FromRgb(65, 66, 73));
