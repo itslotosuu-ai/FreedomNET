@@ -1,0 +1,154 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace FreedomNET;
+
+public sealed class DomainSettingsWindow : Window
+{
+    private readonly ListBox _domains = new();
+    private readonly TextBox _newDomain = new();
+
+    public DomainSettingsWindow()
+    {
+        Title = "FreedomNET — Custom Domains";
+        Width = 540;
+        Height = 590;
+        MinWidth = 460;
+        MinHeight = 480;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Background = new SolidColorBrush(Color.FromRgb(37, 38, 43));
+        Foreground = Brushes.White;
+        ResizeMode = ResizeMode.CanResize;
+
+        var root = new Grid { Margin = new Thickness(24) };
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Content = root;
+
+        var heading = new StackPanel { Margin = new Thickness(0, 0, 0, 18) };
+        heading.Children.Add(new TextBlock { Text = "Custom Domains", FontSize = 25, FontWeight = FontWeights.SemiBold });
+        heading.Children.Add(new TextBlock
+        {
+            Text = "One domain per line. Changes are saved locally in general.list.",
+            Foreground = new SolidColorBrush(Color.FromRgb(170, 170, 178)),
+            Margin = new Thickness(0, 5, 0, 0),
+            TextWrapping = TextWrapping.Wrap
+        });
+        root.Children.Add(heading);
+
+        var addRow = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
+        Grid.SetRow(addRow, 1);
+        _newDomain = new TextBox
+        {
+            Height = 38, Padding = new Thickness(10, 8, 10, 8),
+            Background = new SolidColorBrush(Color.FromRgb(29, 30, 35)),
+            Foreground = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(80, 81, 89)),
+            VerticalContentAlignment = VerticalAlignment.Center
+        };
+        _newDomain.ToolTip = "Example: discord.com";
+        addRow.Children.Add(_newDomain);
+        var add = MakeButton("Add");
+        add.Margin = new Thickness(10, 0, 0, 0);
+        add.Click += (_, _) => AddDomain();
+        DockPanel.SetDock(add, Dock.Right);
+        addRow.Children.Add(add);
+        root.Children.Add(addRow);
+
+        _domains.Background = new SolidColorBrush(Color.FromRgb(45, 46, 52));
+        _domains.Foreground = Brushes.White;
+        _domains.BorderBrush = new SolidColorBrush(Color.FromRgb(65, 66, 73));
+        _domains.Padding = new Thickness(8);
+        _domains.FontSize = 14;
+        Grid.SetRow(_domains, 2);
+        root.Children.Add(_domains);
+
+        var footer = new DockPanel { Margin = new Thickness(0, 16, 0, 0) };
+        Grid.SetRow(footer, 3);
+        var remove = MakeButton("Remove selected");
+        remove.Background = new SolidColorBrush(Color.FromRgb(65, 66, 73));
+        remove.Foreground = Brushes.White;
+        remove.Click += (_, _) =>
+        {
+            if (_domains.SelectedItem is string selected)
+                _domains.Items.Remove(selected);
+        };
+        DockPanel.SetDock(remove, Dock.Left);
+        footer.Children.Add(remove);
+
+        var save = MakeButton("Save changes");
+        save.Margin = new Thickness(10, 0, 0, 0);
+        save.Click += (_, _) => SaveAndClose();
+        DockPanel.SetDock(save, Dock.Right);
+        footer.Children.Add(save);
+
+        var cancel = MakeButton("Cancel");
+        cancel.Background = new SolidColorBrush(Color.FromRgb(65, 66, 73));
+        cancel.Foreground = Brushes.White;
+        cancel.Margin = new Thickness(10, 0, 0, 0);
+        cancel.Click += (_, _) => Close();
+        DockPanel.SetDock(cancel, Dock.Right);
+        footer.Children.Add(cancel);
+        root.Children.Add(footer);
+
+        foreach (var domain in DomainListStore.Load())
+            _domains.Items.Add(domain);
+
+        _newDomain.KeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.Enter)
+                AddDomain();
+        };
+    }
+
+    private static Button MakeButton(string text) => new()
+    {
+        Content = text,
+        Padding = new Thickness(16, 9, 16, 9),
+        Background = Brushes.White,
+        Foreground = new SolidColorBrush(Color.FromRgb(32, 33, 38)),
+        BorderThickness = new Thickness(0),
+        Cursor = System.Windows.Input.Cursors.Hand
+    };
+
+    private void AddDomain()
+    {
+        var domain = _newDomain.Text.Trim().TrimEnd('.').ToLowerInvariant();
+        if (!DomainListStore.IsValid(domain))
+        {
+            MessageBox.Show(this, "Enter a valid domain, for example discord.com. Do not include https:// or a page path.",
+                "Invalid domain", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (_domains.Items.Cast<string>().Any(x => x.Equals(domain, StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show(this, "This domain is already in the list.", "Duplicate domain",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        _domains.Items.Add(domain);
+        _newDomain.Clear();
+        _newDomain.Focus();
+    }
+
+    private void SaveAndClose()
+    {
+        try
+        {
+            DomainListStore.Save(_domains.Items.Cast<string>());
+            MessageBox.Show(this, $"Saved {_domains.Items.Count} domains.\n\n{DomainListStore.FilePath}",
+                "FreedomNET", MessageBoxButton.OK, MessageBoxImage.Information);
+            DialogResult = true;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Could not save the domain list: {ex.Message}",
+                "Save error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+}
