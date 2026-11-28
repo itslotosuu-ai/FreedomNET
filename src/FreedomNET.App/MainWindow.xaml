@@ -4,6 +4,8 @@
         Title="FreedomNET" Height="720" Width="1040"
         MinHeight="640" MinWidth="900"
         WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing"
+        StateChanged="Window_StateChanged"
         Background="{StaticResource BackgroundBrush}"
         Foreground="#F3F3F5">
     <Grid Margin="26" ClipToBounds="True">
@@ -68,55 +70,54 @@
 
                 <Border Background="#302F35" CornerRadius="13" Padding="20" BorderBrush="#3B3C42" BorderThickness="1">
                     <StackPanel>
-                    <TextBlock Text="SMART GAMING MODE" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold"/>
-                    <TextBlock Text="Network quality monitor" FontSize="20" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                    <TextBlock Text="Measure latency to a host you choose. This is a network estimate, not guaranteed in-game ping." Foreground="#C0C0C5" TextWrapping="Wrap" FontSize="13"/>
-                    <TextBlock Text="Test host" Foreground="#B0B0B6" FontSize="12" Margin="0,18,0,6"/>
-                    <DockPanel>
-                        <Button x:Name="TestButton" Content="Start test" DockPanel.Dock="Right" Margin="10,0,0,0" Click="TestButton_Click"/>
-                        <TextBox x:Name="HostTextBox" Text="1.1.1.1" Padding="10,8" Background="#25262B" Foreground="#FFFFFF" BorderBrush="#505159" CaretBrush="White"/>
-                    </DockPanel>
-
+                        <TextBlock Text="SMART GAMING MODE" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold"/>
+                        <TextBlock Text="Network quality monitor" FontSize="20" FontWeight="SemiBold" Margin="0,10,0,5"/>
+                        <TextBlock Text="Measure latency to a host you choose. This is a network estimate, not guaranteed in-game ping." Foreground="#C0C0C5" TextWrapping="Wrap" FontSize="13"/>
+                        <TextBlock Text="Test host" Foreground="#B0B0B6" FontSize="12" Margin="0,18,0,6"/>
+                        <DockPanel>
+                            <Button x:Name="TestButton" Content="Start test" DockPanel.Dock="Right" Margin="10,0,0,0" Click="TestButton_Click"/>
+                            <Button x:Name="DiscordCheckButton" Content="Discord check" DockPanel.Dock="Right" Margin="0,0,10,0" Click="DiscordCheckButton_Click" Background="#5865F2" Foreground="#FFFFFF"/>
+                            <Button x:Name="ConnectionCheckButton" Content="DNS + TCP check" DockPanel.Dock="Right" Margin="0,0,10,0" Click="ConnectionCheckButton_Click" Background="#45464D" Foreground="#FFFFFF"/>
+                            <TextBox x:Name="HostTextBox" Text="1.1.1.1" Padding="10,8" Background="#25262B" Foreground="#FFFFFF" BorderBrush="#505159" CaretBrush="White"/>
+                        </DockPanel>
                     </StackPanel>
-                                </Border>
+                </Border>
             </StackPanel>
 
             <StackPanel Grid.Column="2">
                 <Border Background="#302F35" CornerRadius="13" Padding="20" Margin="0,0,0,16" BorderBrush="#3B3C42" BorderThickness="1">
                     <StackPanel>
-                    <TextBlock Text="LIVE NETWORK METRICS" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold" Margin="0,0,0,16"/>
-                    <Grid>
-                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,16">
-                            <TextBlock Text="LATENCY" Foreground="#A0A1A8" FontSize="10"/>
-                            <TextBlock x:Name="LatencyValue" Text="— ms" FontSize="30" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                        </StackPanel>
-                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,16">
-                            <TextBlock Text="JITTER" Foreground="#A0A1A8" FontSize="10"/>
-                            <TextBlock x:Name="JitterValue" Text="— ms" FontSize="30" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                        </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.Column="0">
-                            <TextBlock Text="PACKET LOSS" Foreground="#A0A1A8" FontSize="10"/>
-                            <TextBlock x:Name="LossValue" Text="— %" FontSize="24" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                        </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.Column="1">
-                            <TextBlock Text="SAMPLES" Foreground="#A0A1A8" FontSize="10"/>
-                            <TextBlock x:Name="SamplesValue" Text="0" FontSize="24" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock x:Name="StatusText" Text="Ready — enter a host and start a test." Foreground="#C0C0C5" FontSize="12" TextWrapping="Wrap" Margin="0,14,0,0"/>
-
+                        <TextBlock Text="LIVE NETWORK METRICS" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,16">
+                                <TextBlock Text="LATENCY" Foreground="#A0A1A8" FontSize="10"/>
+                                <TextBlock x:Name="LatencyValue" Text="— ms" FontSize="30" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,16">
+                                <TextBlock Text="JITTER" Foreground="#A0A1A8" FontSize="10"/>
+                                <TextBlock x:Name="JitterValue" Text="— ms" FontSize="30" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0">
+                                <TextBlock Text="PACKET LOSS" Foreground="#A0A1A8" FontSize="10"/>
+                                <TextBlock x:Name="LossValue" Text="— %" FontSize="24" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1">
+                                <TextBlock Text="SAMPLES" Foreground="#A0A1A8" FontSize="10"/>
+                                <TextBlock x:Name="SamplesValue" Text="0" FontSize="24" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="StatusText" Text="Ready — enter a host and start a test." Foreground="#C0C0C5" FontSize="12" TextWrapping="Wrap" Margin="0,14,0,0"/>
                     </StackPanel>
-                                </Border>
+                </Border>
 
                 <Border Background="#302F35" CornerRadius="13" Padding="20" BorderBrush="#3B3C42" BorderThickness="1">
                     <StackPanel>
-                    <TextBlock Text="SESSION LOG" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                    <TextBox x:Name="LogTextBox" Height="210" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#25262B" Foreground="#D0D0D4" BorderThickness="0" Padding="10" FontFamily="Consolas" FontSize="11"/>
-
+                        <TextBlock Text="SESSION LOG" FontSize="11" Foreground="#A0A1A8" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                        <TextBox x:Name="LogTextBox" Height="210" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#25262B" Foreground="#D0D0D4" BorderThickness="0" Padding="10" FontFamily="Consolas" FontSize="11"/>
                     </StackPanel>
-                                </Border>
+                </Border>
             </StackPanel>
         </Grid>
 

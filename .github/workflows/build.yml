@@ -19,5 +19,23 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Build WPF app
-        run: dotnet build .\src\FreedomNET.App\FreedomNET.App.csproj --configuration Release
+      - name: Publish standalone Windows x64 executable
+        run: >
+          dotnet publish .\src\FreedomNET.App\FreedomNET.App.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          --output .\publish
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreedomNET-win-x64
+          path: .\publish\FreedomNET.exe
+          if-no-files-found: error
+          retention-days: 14
