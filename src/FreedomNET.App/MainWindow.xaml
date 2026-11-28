@@ -81,9 +81,12 @@
                 <TextBlock Text="FreedomNET" FontSize="30" FontWeight="SemiBold" Foreground="#FFFFFF"/>
                 <TextBlock Text="SMART NETWORK CONTROL" Foreground="#A0A1A8" FontSize="11" Margin="1,4,0,0"/>
             </StackPanel>
-            <Border DockPanel.Dock="Right" Background="#383A40" CornerRadius="12" Padding="12,7" VerticalAlignment="Center">
-                <TextBlock Text="WINDOWS EDITION  •  MVP" Foreground="#E4E4E7" FontSize="11" FontWeight="SemiBold"/>
-            </Border>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Settings" Click="SettingsButton_Click" Margin="0,0,12,0"/>
+                <Border Background="#383A40" CornerRadius="12" Padding="12,7" VerticalAlignment="Center">
+                    <TextBlock Text="WINDOWS EDITION  •  MVP" Foreground="#E4E4E7" FontSize="11" FontWeight="SemiBold"/>
+                </Border>
+            </StackPanel>
         </DockPanel>
 
         <Grid Grid.Row="1" Panel.ZIndex="1">
