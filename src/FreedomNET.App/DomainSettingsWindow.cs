@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Win32;
 
 namespace FreedomNET;
 
@@ -67,6 +68,22 @@ public sealed class DomainSettingsWindow : Window
 
         var footer = new DockPanel { Margin = new Thickness(0, 16, 0, 0), LastChildFill = false };
         Grid.SetRow(footer, 3);
+
+        var fileActions = new StackPanel { Orientation = Orientation.Horizontal };
+        var import = MakeButton("Import");
+        import.Background = new SolidColorBrush(Color.FromRgb(65, 66, 73));
+        import.Foreground = Brushes.White;
+        import.Click += (_, _) => ImportDomains();
+        fileActions.Children.Add(import);
+
+        var export = MakeButton("Export");
+        export.Background = new SolidColorBrush(Color.FromRgb(65, 66, 73));
+        export.Foreground = Brushes.White;
+        export.Margin = new Thickness(8, 0, 0, 0);
+        export.Click += (_, _) => ExportDomains();
+        fileActions.Children.Add(export);
+        DockPanel.SetDock(fileActions, Dock.Left);
+        footer.Children.Add(fileActions);
         var remove = MakeButton("Remove selected");
         remove.Background = new SolidColorBrush(Color.FromRgb(65, 66, 73));
         remove.Foreground = Brushes.White;
@@ -76,7 +93,7 @@ public sealed class DomainSettingsWindow : Window
                 _domains.Items.Remove(selected);
         };
         DockPanel.SetDock(remove, Dock.Left);
-        footer.Children.Add(remove);
+        // File actions occupy the left side; remove is kept next to them.
 
         var save = MakeButton("Save changes");
         save.Margin = new Thickness(10, 0, 0, 0);
@@ -101,6 +118,82 @@ public sealed class DomainSettingsWindow : Window
             if (e.Key == System.Windows.Input.Key.Enter)
                 AddDomain();
         };
+    }
+
+
+    private void ImportDomains()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Import FreedomNET domain list",
+            Filter = "Domain lists (*.list;*.txt)|*.list;*.txt|All files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        try
+        {
+            var lines = File.ReadAllLines(dialog.FileName);
+            var imported = lines
+                .Select(line => line.Trim().TrimEnd('.').ToLowerInvariant())
+                .Where(line => !string.IsNullOrWhiteSpace(line) && !line.StartsWith("#"))
+                .ToList();
+
+            var valid = imported.Where(DomainListStore.IsValid).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var invalidCount = imported.Count - valid.Count;
+            var existing = _domains.Items.Cast<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var added = 0;
+
+            foreach (var domain in valid)
+            {
+                if (existing.Add(domain))
+                {
+                    _domains.Items.Add(domain);
+                    added++;
+                }
+            }
+
+            MessageBox.Show(this,
+                $"Import complete. Added: {added}. Invalid or duplicate lines skipped: {invalidCount + valid.Count - added}.",
+                "FreedomNET", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Could not import the file: {ex.Message}",
+                "Import error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ExportDomains()
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export FreedomNET domain list",
+            Filter = "Domain lists (*.list)|*.list|Text files (*.txt)|*.txt",
+            DefaultExt = ".list",
+            AddExtension = true,
+            FileName = "general.list"
+        };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        try
+        {
+            var domains = _domains.Items.Cast<string>()
+                .OrderBy(x => x, StringComparer.OrdinalIgnoreCase);
+            File.WriteAllLines(dialog.FileName, domains, new System.Text.UTF8Encoding(false));
+            MessageBox.Show(this, $"Exported {_domains.Items.Count} domains.",
+                "FreedomNET", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Could not export the file: {ex.Message}",
+                "Export error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private static Button MakeButton(string text) => new()
